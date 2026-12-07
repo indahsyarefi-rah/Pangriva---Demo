@@ -477,11 +477,44 @@ ul.conclusion li{padding-left:14px;border-left:3px solid var(--green);line-heigh
 .ov-st{font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
 .ov-star{color:var(--rust);font-weight:700;margin-left:6px}
 .ov-impact{margin-top:0}.ov-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.ov-tiles>div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--paper);min-width:0}.ov-tiles span{display:block;color:var(--muted);font-size:.84rem}.ov-tiles strong{display:block;font-size:1.5rem;font-weight:600;margin:4px 0 2px;overflow-wrap:anywhere}.ov-tiles small{color:var(--green);font-size:.78rem;font-weight:600}
-@media(max-width:960px){.ov-tiles{grid-template-columns:1fr}.ov-acts{grid-template-columns:1fr}.fin-mini{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-impact{grid-template-columns:1fr 1fr}.ov-impact strong{grid-column:1/-1}.fin-col .fin-val{font-size:.64rem}}
+@media(max-width:960px){.ov-acts{grid-template-columns:1fr}.fin-mini{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-impact{grid-template-columns:1fr 1fr}.ov-impact strong{grid-column:1/-1}.fin-col .fin-val{font-size:.64rem}}
 .fin-kpis .an-kpi{min-width:0}.fin-kpis .an-kpi strong{font-size:clamp(1.3rem,1.8vw,1.9rem);overflow-wrap:anywhere}
 @media(max-width:690px){.fin-kpis .an-kpi strong{font-size:1.1rem;overflow-wrap:normal;white-space:nowrap}.fin-col .fin-val{display:none}.fin-col b{font-size:.62rem}.fin-chart{gap:4px}}
 .ov-page .an-row2,.fin-row,.an-page .an-row2:has(.fin-chart){align-items:start}
 .ov-lock{border:1px dashed var(--line);background:var(--paper);display:grid;gap:8px;justify-items:start}
+
+/* revisi UI UX: solid, kontras, ukuran teks, target sentuh */
+.an-kpi.main,body.app-mode .analytic-metrics .metric:first-child,.an-bahan,.side-promo,.hero{background:var(--green)}
+.hero{box-shadow:none}
+.an-pill .sold,.an-pill.peak .sold{background:var(--green)}
+.an-pill.peak .sold{background:var(--deep)}
+.app-user .avatar{color:var(--ink)}
+.side-group,.side .side-group{font-size:.75rem}
+.an-col small,.an-chip{font-size:.75rem}
+.app-tabs button{flex:1;width:auto;min-width:0;font-size:.75rem}
+.fin-col b{font-size:.75rem}
+.ov-head .btn,.ov-head button{white-space:nowrap;flex:none}
+.an-sample{white-space:nowrap}
+.ov-clear{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--muted)}
+.ov-clear svg{color:var(--green);flex:none}
+h3>button[data-action^="product"]{min-height:44px;display:inline-flex;align-items:center;text-align:left}
+.shop-link{min-height:32px;display:inline-flex;align-items:center}
+.brand{min-height:44px}
+@media(max-width:690px){
+ .fin-chart{overflow-x:auto;gap:2px}.fin-col{min-width:34px}
+ .fin-col b{font-size:.75rem}
+ .btn.small{min-height:44px}
+ .ov-acts{gap:8px}
+ .ov-act{padding:12px;align-items:center}
+ .ov-act>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center}
+ .ov-act>div p{grid-column:1;margin:2px 0 0}.ov-act>div strong{grid-column:1}
+ .ov-act>div .btn,.ov-act>div button{grid-column:2;grid-row:1/3;align-self:center}
+ .ov-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .ov-tiles>div{padding:10px}.ov-tiles strong{font-size:1.05rem}.ov-tiles span{font-size:.75rem}.ov-tiles small{display:none}
+}
+.fin-col .fin-val{font-size:.75rem}.an-chipbadge,.chipbadge{font-size:.75rem}
+.ov-tiles strong em{font-style:normal;font-size:.8rem;font-weight:500;color:var(--muted)}
+@media(max-width:690px){.ov-tiles strong{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -603,6 +636,8 @@ function welcome(){
    '<span class="stock-preview-value">'+advice.target+' paket besok</span>'+
    '<p>'+item.name+' · biasanya '+advice.usual+' paket per hari</p></aside>'+
   '</div></section>'+
+  howItWorks()+'<section class="section"><div class="section-head"><div><h2>Surplus hari ini</h2><p>Penawaran contoh dari outlet di Jatinangor.</p></div>'+
+  action("Lihat semua","catalog","ghost")+'</div><div class="product-grid">'+catalogItems().slice(0,6).map(item=>productCard(item)).join("")+'</div></section>'+
   '<section class="section home-analytics" id="fitur-mitra" tabindex="-1" aria-labelledby="home-analytics-title">'+
    '<div class="home-analytics-head"><div><div class="eyebrow">'+icon("shop")+' Untuk bakery dan kedai</div>'+
    '<h2 id="home-analytics-title">Putuskan stok besok dari penjualan hari ini</h2></div>'+action("Daftar sebagai mitra","register-merchant")+'</div>'+
@@ -611,9 +646,7 @@ function welcome(){
     '<article><h3>Pantau stok terjual dan tersisa</h3><p>Lihat produk yang cepat habis dan mana yang sering tersisa.</p></article>'+
     '<article><h3>Dapatkan rekomendasi stok</h3><p>Gunakan pola penjualan untuk menentukan jumlah paket yang perlu disiapkan besok.</p></article>'+
     '<article><h3>Analitik Bahan Baku</h3><p>Atur sendiri bahan dan takaran tiap produk, cari bahan yang hampir habis, dan susun anggaran belanja.</p>'+action("Coba Analitik Bahan Baku","materialsPreview","quiet")+'</article>'+
-   '</div></section>'+plansPage(true)+
-  howItWorks()+'<section class="section"><div class="section-head"><div><h2>Surplus hari ini</h2><p>Penawaran contoh dari outlet di Jatinangor.</p></div>'+
-  action("Lihat semua","catalog","ghost")+'</div><div class="product-grid">'+catalogItems().slice(0,6).map(item=>productCard(item)).join("")+'</div></section>'
+   '</div></section>'+plansPage(true)
  );
 }
 function howItWorks(){
@@ -1908,32 +1941,33 @@ function overviewPage(){
  const act=(sym,title,text,button,cmd,hot)=>'<div class="ov-act'+(hot?" hot":"")+'"><span class="ov-ico">'+icon(sym)+'</span><div><strong>'+title+'</strong><p>'+text+'</p>'+action(button,cmd,hot?"":"quiet")+'</div></div>';
  const kpi=(label,value,note,hero)=>'<div class="an-kpi'+(hero?" main":"")+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>';
  const reviews=shopReviews(shop).slice(0,2);
- const surplusCard='<section class="an-card"><div class="ov-head"><div><h3>Surplus yang masih bisa diselamatkan</h3><p class="sub">Sisa stok tertinggi hari ini.</p></div>'+action("Buka Stok","dash:Stok","quiet")+'</div>'+(surplusRows.length?surplusRows.map(r=>'<div class="ov-row"><div><strong>'+r.item.name+'</strong><small>Sisa '+r.left+' paket, '+rupiah(r.item.price)+'</small></div>'+action("Tayangkan","dash:Penawaran","")+'</div>').join(""):'<p class="compact">Belum ada sisa stok hari ini. Catat produksi dan penjualan di Stok.</p>')+'</section>';
- const weekCard='<section class="an-card"><div class="ov-head"><div><h3>Nilai penjualan 7 hari</h3><p class="sub">Terjual dikali harga paket.</p></div>'+action("Buka Keuangan","dash:Keuangan","quiet")+'</div>'+finChart(wg,"revenue",shortRupiah)+'</section>';
+ const surplusCard='<section class="an-card"><div class="ov-head"><div><h3>Surplus yang masih bisa diselamatkan</h3><p class="sub">Sisa stok tertinggi hari ini.</p></div>'+action("Stok","dash:Stok","quiet")+'</div>'+(surplusRows.length?surplusRows.map(r=>'<div class="ov-row"><div><strong>'+r.item.name+'</strong><small>Sisa '+r.left+' paket, '+rupiah(r.item.price)+'</small></div>'+action("Tayangkan","offer-from:"+r.item.id,"")+'</div>').join(""):'<p class="compact">Belum ada sisa stok hari ini. Catat produksi dan penjualan di Stok.</p>')+'</section>';
+ const weekCard='<section class="an-card"><div class="ov-head"><div><h3>Penjualan 7 hari</h3><p class="sub">Riwayat simulasi. Terjual dikali harga paket.</p></div>'+action("Keuangan","dash:Keuangan","quiet")+'</div>'+finChart(wg,"revenue",shortRupiah)+'</section>';
  let growthBlock;
  if(growth){
   const wk=stockContext(84,"jatinangor"),weekly=trendGroups(wk.days,wk.allItems,"Mingguan");
   const radar=stockContext(30,"jatinangor").allItems.map(item=>({item,share:item.available?Math.round(item.left/item.available*100):0})).sort((x,y)=>y.share-x.share).slice(0,3);
-  growthBlock='<div class="an-row2 ov-eq"><section class="an-card"><div class="ov-head"><div><h3>Tren 12 minggu</h3><p class="sub">Nilai penjualan per minggu, '+shop+'.</p></div>'+action("Buka Analitik","dash:Analitik","quiet")+'</div>'+finChart(weekly,"revenue",shortRupiah)+'</section>'+
-   '<section class="an-card"><div class="ov-head"><div><h3>Radar surplus</h3><p class="sub">Persentase sisa tertinggi, 30 hari terakhir.</p></div>'+action("Buka Analitik","dash:Analitik","quiet")+'</div>'+radar.map(r=>'<div class="ov-row"><div><strong>'+r.item.name+'</strong><small>'+r.item.left+' paket belum terjual dari '+r.item.available+'</small></div><span class="ov-st">'+r.share+'% sisa</span></div>').join("")+'</section></div>';
+  growthBlock='<div class="an-row2 ov-eq"><section class="an-card"><div class="ov-head"><div><h3>Tren 12 minggu</h3><p class="sub">Nilai penjualan per minggu, '+shop+'.</p></div>'+action("Analitik","dash:Analitik","quiet")+'</div>'+finChart(weekly,"revenue",shortRupiah)+'</section>'+
+   '<section class="an-card"><div class="ov-head"><div><h3>Radar surplus</h3><p class="sub">Persentase sisa tertinggi, 30 hari terakhir.</p></div>'+action("Analitik","dash:Analitik","quiet")+'</div>'+radar.map(r=>'<div class="ov-row"><div><strong>'+r.item.name+'</strong><small>'+r.item.left+' paket belum terjual dari '+r.item.available+'</small></div><span class="ov-st">'+r.share+'% sisa</span></div>').join("")+'</section></div>';
   if(pro){
    const outs=demoOutlets.map(o=>{const t=totals(stockContext(7,o.id).allItems);return {name:o.name,...t}});
-   growthBlock+='<section class="an-card"><div class="ov-head"><div><h3>Perbandingan outlet, 7 hari</h3><p class="sub">Paket tersedia, terjual, dan sisa per outlet.</p></div>'+action("Buka Lintas Outlet","dash:Lintas Outlet","quiet")+'</div>'+outs.map(o=>'<div class="ov-row"><div><strong>'+o.name+'</strong><small>'+nf(o.sold)+' terjual dari '+nf(o.available)+' tersedia</small></div><span class="ov-st">'+nf(o.left)+' sisa</span></div>').join("")+'</section>';
+   growthBlock+='<section class="an-card"><div class="ov-head"><div><h3>Perbandingan outlet, 7 hari</h3><p class="sub">Paket tersedia, terjual, dan sisa per outlet.</p></div>'+action("Lintas Outlet","dash:Lintas Outlet","quiet")+'</div>'+outs.map(o=>'<div class="ov-row"><div><strong>'+o.name+'</strong><small>'+nf(o.sold)+' terjual dari '+nf(o.available)+' tersedia</small></div><span class="ov-st">'+nf(o.left)+' sisa</span></div>').join("")+'</section>';
   }
  }else{
   growthBlock='<section class="an-card ov-lock"><h3>Tren, radar surplus, dan perbandingan</h3><p class="sub">Tersedia di paket Growth ke atas: tren 12 minggu, radar surplus, rekomendasi stok, dan margin per produk. Pro menambahkan perbandingan outlet.</p>'+action("Lihat paket Growth","dash:Paket dan Langganan","")+'</section>';
  }
- return '<div class="analytics an-page ov-page"><div class="ov-acts">'+
-  act("bag",waiting.length?waiting.length+" pesanan belum selesai":"Tidak ada pesanan menunggu",waiting.length?"Proses dan serah terimakan ke pembeli.":"Pesanan baru akan muncul di sini.","Buka pesanan","dash:Pesanan",waiting.length>0)+
-  act("box",logged?"Stok hari ini sudah dicatat":"Stok hari ini belum dicatat",logged?"Periksa sisa sebelum ditayangkan.":"Catat produksi agar sisa terhitung.","Buka stok","dash:Stok",!logged)+
-  act("tag",left?left+" paket sisa belum ditayangkan":"Tidak ada sisa untuk ditayangkan",left?"Tayangkan agar bisa dipesan pembeli.":"Catat produksi dan penjualan dulu.","Buat penawaran","dash:Penawaran",left>0&&!active)+'</div>'+
-  '<div class="an-kpis fin-kpis">'+kpi("Pesanan belum selesai",waiting.length,orders.length+" pesanan tercatat",true)+kpi("Penawaran aktif",active,"Tayang di etalase")+kpi("Sisa stok hari ini",left+" paket","Dari catatan stok")+kpi("Nilai penjualan 7 hari",rupiah(weekRev),nf(weekSold)+" paket terjual")+'</div>'+
+ const pending=[];
+ if(waiting.length)pending.push(act("bag",waiting.length+" pesanan belum selesai","Proses dan serah terimakan ke pembeli.","Buka pesanan","dash:Pesanan",true));
+ if(!logged)pending.push(act("box","Stok hari ini belum dicatat","Catat produksi agar sisa terhitung.","Buka stok","dash:Stok",true));
+ if(left>0&&!active)pending.push(act("tag",left+" paket sisa belum ditayangkan","Tayangkan agar bisa dipesan pembeli.","Buat penawaran","dash:Penawaran",true));
+ return '<div class="analytics an-page ov-page">'+(pending.length?'<div class="ov-acts">'+pending.join("")+'</div>':'<div class="ov-clear">'+icon("box")+'<span>Tidak ada yang perlu dikerjakan sekarang.</span></div>')+
+  '<div class="an-kpis fin-kpis">'+kpi("Riwayat penjualan 7 hari",rupiah(weekRev),"Simulasi dari data stok",true)+kpi("Paket terjual 7 hari",nf(weekSold),"Riwayat simulasi")+kpi("Penawaran aktif",active,"Tayang di etalase")+kpi("Sisa stok hari ini",left+" paket","Dari catatan stok")+'</div>'+
   '<div class="an-row2 ov-eq">'+surplusCard+weekCard+'</div>'+growthBlock+
-  '<div class="an-row2 ov-eq"><section class="an-card"><div class="ov-head"><div><h3>Pesanan terbaru</h3></div>'+action("Lihat semua","dash:Pesanan","quiet")+'</div>'+
+  '<div class="an-row2 ov-eq"><section class="an-card"><div class="ov-head"><div><h3>Pesanan terbaru</h3><p class="sub">Pesanan sesi demo.</p></div>'+action("Lihat semua","dash:Pesanan","quiet")+'</div>'+
   (orders.slice(0,3).map(o=>'<div class="ov-row"><div><strong>'+o.product.name+'</strong><small>'+o.reference+'</small></div><span class="ov-st">'+fulfillmentStatus(o)+'</span></div>').join("")||'<p class="compact">Belum ada pesanan.</p>')+'</section>'+
   '<section class="an-card"><div class="ov-head"><div><h3>Ulasan terbaru</h3></div>'+action("Lihat semua","dash:Ulasan pembeli","quiet")+'</div>'+
   (reviews.map(r=>'<div class="ov-row"><div><strong>'+escape(r.name||"Pembeli")+' <span class="ov-star">'+"★".repeat(r.rating)+"☆".repeat(5-r.rating)+'</span></strong><small>'+escape(r.comment||"")+'</small></div></div>').join("")||'<p class="compact">Belum ada ulasan.</p>')+'</section></div>'+
-  '<section class="an-card ov-impact"><div class="ov-head"><div><h3>Dampak outlet Anda</h3><p class="sub">Paket yang tidak terbuang lewat surplus.</p></div><span class="an-sample">Data simulasi</span></div>'+'<div class="ov-tiles"><div><span>Terjual pekan ini</span><strong>'+nf(weekSold)+' paket</strong><small>Dari 7 hari terakhir</small></div>'+'<div><span>Terjual 30 hari terakhir</span><strong>'+nf(monthSold)+' paket</strong><small>Dari 30 hari terakhir</small></div>'+'<div><span>Sisa stok hari ini</span><strong>'+nf(left)+' paket</strong><small>Belum terjual hari ini</small></div></div></section>'+tierBanner()+'</div>';
+  '<section class="an-card ov-impact"><div class="ov-head"><div><h3>Dampak outlet Anda</h3><p class="sub">Paket yang tidak terbuang lewat surplus.</p></div><span class="an-sample">Data simulasi</span></div>'+'<div class="ov-tiles"><div><span>Terjual pekan ini</span><strong>'+nf(weekSold)+' <em>paket</em></strong><small>Dari 7 hari terakhir</small></div>'+'<div><span>Terjual 30 hari terakhir</span><strong>'+nf(monthSold)+' <em>paket</em></strong><small>Dari 30 hari terakhir</small></div>'+'<div><span>Sisa stok hari ini</span><strong>'+nf(left)+' <em>paket</em></strong><small>Belum terjual hari ini</small></div></div></section>'+tierBanner()+'</div>';
 }
 const stockProducts=()=>[...products,...state.customProducts].filter(item=>!state.removedProducts.includes(item.id));
 const signedStock=entry=>entry.type==="penyesuaian"?entry.delta:stockTypes[entry.type].sign*entry.qty;
@@ -2310,6 +2344,7 @@ function runAction(command){
    for(const outletId of Object.keys(state.ingredientPrices))delete state.ingredientPrices[outletId][value];
    render();announce("Bahan dihapus dari daftar.");break;
   }
+  case "offer-from":if(!isPartner())return;state.offerDraft={pid:Number(value)};state.dash="Penawaran";state.liveNote="";state.moreOpen=false;render();window.scrollTo(0,0);break;
   case "dash":if(!isPartner())return;state.dash=value;state.liveNote="";state.moreOpen=false;if(value==="Etalase toko")state.storeTab="paket";render();[...app.querySelectorAll('.side-nav [aria-current="page"],.app-tabs [aria-current="page"]')].find(el=>el.offsetParent)?.focus();window.scrollTo(0,0);break;
   case "more":if(!isPartner())return;state.moreOpen=!state.moreOpen;render();(state.moreOpen?app.querySelector(".more-close"):app.querySelector('.app-tabs [data-action="more"]'))?.focus();break;
   case "partner-order":merchantOrderAction(value);break;

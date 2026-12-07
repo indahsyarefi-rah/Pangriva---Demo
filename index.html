@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f9fa">
 <meta name="description" content="Pangriva, prototipe marketplace makanan surplus dan analitik stok serta bahan baku untuk bakery dan kedai.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>Pangriva | Nilai pangan, berlanjut</title><meta name="claude:search" content="Prototipe Pangriva: marketplace paket roti surplus untuk pembeli dan dasbor mitra toko roti. Mitra mengelola stok, etalase, pesanan, analitik, dan keuangan; pembeli menjelajah dan memesan paket. Tampilan hijau tua dan terakota, data simulasi.">
+<title>Pangriva | Nilai pangan, berlanjut</title>
 <style>
 :root{--green:#0c5739;--deep:#0f3f2c;--ink:#111726;--muted:#4f5d57;--paper:#f7f9fa;--white:#ffffff;--line:#dfe6e2;--soft:#e8f1ec;--peach:#f4a283;--rust:#a8451f;--terra:#e77954;--radius:22px}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.49}a{color:inherit}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.1;letter-spacing:-.045em}h1{font-size:clamp(2.4rem,5vw,5rem)}h2{font-size:clamp(1.8rem,3.4vw,3rem)}h3{font-size:1.25rem}p{color:var(--muted)}:focus-visible{outline:3px solid #b55134;outline-offset:4px}
@@ -482,6 +482,7 @@ ul.conclusion li{padding-left:14px;border-left:3px solid var(--green);line-heigh
 .fin-kpis .an-kpi{min-width:0}.fin-kpis .an-kpi strong{font-size:clamp(1.3rem,1.8vw,1.9rem);overflow-wrap:anywhere}
 @media(max-width:690px){.fin-kpis .an-kpi strong{font-size:1.1rem;overflow-wrap:normal;white-space:nowrap}.fin-col .fin-val{display:none}.fin-col b{font-size:.62rem}.fin-chart{gap:4px}}
 .ov-page .an-row2,.fin-row,.an-page .an-row2:has(.fin-chart){align-items:start}
+.ov-lock{border:1px dashed var(--line);background:var(--paper);display:grid;gap:8px;justify-items:start}
 </style>
 </head>
 <body>
@@ -1845,7 +1846,27 @@ function exportFinance(){
  a.href=url;a.download="pangriva-keuangan-"+ctx.scope.id+"-"+curGran().toLowerCase()+".csv";a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+function lockedPage(title,text){
+ return '<div class="analytics an-page"><div class="an-head"><div><h1>'+title+'</h1></div></div><section class="an-card ov-lock"><h3>Fitur ini belum tersedia di paket Anda</h3><p class="sub">'+text+'</p>'+action("Lihat paket Growth","dash:Paket dan Langganan","")+'</section></div>';
+}
 function financePage(){
+ if(activeTier()==="Starter")return financeSimple();
+ return financeFull();
+}
+function financeSimple(){
+ const {ctx,groups}=financeData();
+ const {allItems,scope,days}=ctx;
+ const revenue=groups.reduce((s,g)=>s+g.revenue,0),sold=groups.reduce((s,g)=>s+g.sold,0);
+ const kpi=(label,value,note,hero)=>'<div class="an-kpi'+(hero?" main":"")+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>';
+ const orders=partnerOrders().filter(order=>order.product.shop===demoOutlets[0].name);
+ return '<div class="analytics an-page"><div class="an-head"><div><h1>Keuangan</h1><p>'+scope.name+'. Ringkasan pendapatan dari paket surplus.</p></div><div class="an-head-actions"><span class="an-sample">Data simulasi</span></div></div>'+
+  granTabs()+
+  '<div class="an-kpis fin-kpis">'+kpi("Nilai penjualan",rupiah(revenue),periodLabel(),true)+kpi("Paket terjual",nf(sold),"Dalam periode ini")+kpi("Rata-rata per hari",rupiah(Math.round(revenue/days.length)),"Dari "+days.length+" hari data")+'</div>'+
+  '<div class="an-row2"><section class="an-card"><h3>Nilai penjualan per '+groups.unit+'</h3><p class="sub">Terjual dikali harga paket.</p>'+finChart(groups,"revenue",shortRupiah)+'</section>'+
+  '<section class="an-card an-conclusion"><h3>Ringkasan</h3><ul class="conclusion"><li>'+conclusionLines(groups,"rupiah")[0]+'</li></ul>'+action("Lihat paket Growth untuk rincian per produk, margin, dan unduh CSV","dash:Paket dan Langganan","quiet")+'</section></div>'+
+  '<section class="an-card"><h3>Pesanan marketplace</h3><p class="sub">Pesanan dari etalase pada sesi ini.</p>'+(orders.length?orders.map(o=>'<div class="ov-row"><div><strong>'+o.product.name+'</strong><small>'+o.reference+'</small></div><span class="ov-st">'+rupiah(o.amounts.subtotal-o.amounts.discount)+'</span></div>').join(""):'<p class="compact">Belum ada pesanan.</p>')+'</section></div>';
+}
+function financeFull(){
  const {ctx,groups,outletId}=financeData();
  const {allItems,scope,days}=ctx,tier=activeTier();
  const revenue=groups.reduce((s,g)=>s+g.revenue,0),sold=groups.reduce((s,g)=>s+g.sold,0),leftValue=groups.reduce((s,g)=>s+g.leftValue,0);
@@ -1874,32 +1895,46 @@ function financePage(){
   '</tbody><tfoot><tr><th scope="row" colspan="2">Total</th><td>'+rupiah(gross)+'</td><td>'+rupiah(disc)+'</td><td>'+rupiah(net)+'</td></tr></tfoot></table></div></section></div>';
 }
 function overviewPage(){
+ const tier=activeTier(),growth=tier!=="Starter",pro=tier==="Pro";
  const shop=demoOutlets[0].name;
  const orders=partnerOrders().filter(order=>order.product.shop===shop);
  const waiting=orders.filter(order=>!order.pickedUp);
  const active=state.offers.filter(offer=>!offer.closed).length;
  const logged=state.stockLog.some(entry=>entry.outlet==="jatinangor"&&entry.date===dayKey(0)&&entry.type==="produksi");
  const left=surplusStock();
- const week=stockContext(7,"jatinangor"),month=stockContext(30,"jatinangor");
+ const week=stockContext(7,"jatinangor");
  const wg=trendGroups(week.days,week.allItems,"Harian");
- const weekRev=wg.reduce((s,g)=>s+g.revenue,0),weekSold=totals(week.allItems).sold,monthSold=totals(month.allItems).sold;
+ const weekRev=wg.reduce((s,g)=>s+g.revenue,0),weekSold=totals(week.allItems).sold,monthSold=totals(stockContext(30,"jatinangor").allItems).sold;
  const surplusRows=stockProducts().map(item=>({item,left:Math.max(stockRow(dayKey(0),"jatinangor",item.id).left,0)})).filter(row=>row.left>0).sort((a,b)=>b.left-a.left).slice(0,3);
  const act=(sym,title,text,button,cmd,hot)=>'<div class="ov-act'+(hot?" hot":"")+'"><span class="ov-ico">'+icon(sym)+'</span><div><strong>'+title+'</strong><p>'+text+'</p>'+action(button,cmd,hot?"":"quiet")+'</div></div>';
  const kpi=(label,value,note,hero)=>'<div class="an-kpi'+(hero?" main":"")+'"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>';
  const reviews=shopReviews(shop).slice(0,2);
+ const surplusCard='<section class="an-card"><div class="ov-head"><div><h3>Surplus yang masih bisa diselamatkan</h3><p class="sub">Sisa stok tertinggi hari ini.</p></div>'+action("Buka Stok","dash:Stok","quiet")+'</div>'+(surplusRows.length?surplusRows.map(r=>'<div class="ov-row"><div><strong>'+r.item.name+'</strong><small>Sisa '+r.left+' paket, '+rupiah(r.item.price)+'</small></div>'+action("Tayangkan","dash:Penawaran","")+'</div>').join(""):'<p class="compact">Belum ada sisa stok hari ini. Catat produksi dan penjualan di Stok.</p>')+'</section>';
+ const weekCard='<section class="an-card"><div class="ov-head"><div><h3>Nilai penjualan 7 hari</h3><p class="sub">Terjual dikali harga paket.</p></div>'+action("Buka Keuangan","dash:Keuangan","quiet")+'</div>'+finChart(wg,"revenue",shortRupiah)+'</section>';
+ let growthBlock;
+ if(growth){
+  const wk=stockContext(84,"jatinangor"),weekly=trendGroups(wk.days,wk.allItems,"Mingguan");
+  const radar=stockContext(30,"jatinangor").allItems.map(item=>({item,share:item.available?Math.round(item.left/item.available*100):0})).sort((x,y)=>y.share-x.share).slice(0,3);
+  growthBlock='<div class="an-row2 ov-eq"><section class="an-card"><div class="ov-head"><div><h3>Tren 12 minggu</h3><p class="sub">Nilai penjualan per minggu, '+shop+'.</p></div>'+action("Buka Analitik","dash:Analitik","quiet")+'</div>'+finChart(weekly,"revenue",shortRupiah)+'</section>'+
+   '<section class="an-card"><div class="ov-head"><div><h3>Radar surplus</h3><p class="sub">Persentase sisa tertinggi, 30 hari terakhir.</p></div>'+action("Buka Analitik","dash:Analitik","quiet")+'</div>'+radar.map(r=>'<div class="ov-row"><div><strong>'+r.item.name+'</strong><small>'+r.item.left+' paket belum terjual dari '+r.item.available+'</small></div><span class="ov-st">'+r.share+'% sisa</span></div>').join("")+'</section></div>';
+  if(pro){
+   const outs=demoOutlets.map(o=>{const t=totals(stockContext(7,o.id).allItems);return {name:o.name,...t}});
+   growthBlock+='<section class="an-card"><div class="ov-head"><div><h3>Perbandingan outlet, 7 hari</h3><p class="sub">Paket tersedia, terjual, dan sisa per outlet.</p></div>'+action("Buka Lintas Outlet","dash:Lintas Outlet","quiet")+'</div>'+outs.map(o=>'<div class="ov-row"><div><strong>'+o.name+'</strong><small>'+nf(o.sold)+' terjual dari '+nf(o.available)+' tersedia</small></div><span class="ov-st">'+nf(o.left)+' sisa</span></div>').join("")+'</section>';
+  }
+ }else{
+  growthBlock='<section class="an-card ov-lock"><h3>Tren, radar surplus, dan perbandingan</h3><p class="sub">Tersedia di paket Growth ke atas: tren 12 minggu, radar surplus, rekomendasi stok, dan margin per produk. Pro menambahkan perbandingan outlet.</p>'+action("Lihat paket Growth","dash:Paket dan Langganan","")+'</section>';
+ }
  return '<div class="analytics an-page ov-page"><div class="ov-acts">'+
   act("bag",waiting.length?waiting.length+" pesanan belum selesai":"Tidak ada pesanan menunggu",waiting.length?"Proses dan serah terimakan ke pembeli.":"Pesanan baru akan muncul di sini.","Buka pesanan","dash:Pesanan",waiting.length>0)+
   act("box",logged?"Stok hari ini sudah dicatat":"Stok hari ini belum dicatat",logged?"Periksa sisa sebelum ditayangkan.":"Catat produksi agar sisa terhitung.","Buka stok","dash:Stok",!logged)+
   act("tag",left?left+" paket sisa belum ditayangkan":"Tidak ada sisa untuk ditayangkan",left?"Tayangkan agar bisa dipesan pembeli.":"Catat produksi dan penjualan dulu.","Buat penawaran","dash:Penawaran",left>0&&!active)+'</div>'+
-  '<div class="an-kpis fin-kpis">'+kpi("Pesanan belum selesai",waiting.length,orders.length+" pesanan tercatat",true)+kpi("Penawaran aktif",active,"Tayang di etalase")+kpi("Sisa stok hari ini",left+" paket","Dari catatan stok")+kpi("Nilai penjualan 7 hari",rupiah(weekRev),weekSold+" paket terjual")+'</div>'+
-  '<div class="an-row2"><section class="an-card"><div class="ov-head"><div><h3>Surplus yang masih bisa diselamatkan</h3><p class="sub">Sisa stok tertinggi hari ini.</p></div>'+action("Buka Stok","dash:Stok","quiet")+'</div>'+
-  (surplusRows.length?surplusRows.map(r=>'<div class="ov-row"><div><strong>'+r.item.name+'</strong><small>Sisa '+r.left+' paket, '+rupiah(r.item.price)+'</small></div>'+action("Tayangkan","dash:Penawaran","")+'</div>').join(""):'<p class="compact">Belum ada sisa stok hari ini. Catat produksi dan penjualan di Stok.</p>')+'</section>'+
-  '<section class="an-card"><div class="ov-head"><div><h3>Nilai penjualan 7 hari</h3><p class="sub">Terjual dikali harga paket.</p></div>'+action("Buka Keuangan","dash:Keuangan","quiet")+'</div>'+finChart(wg,"revenue",shortRupiah)+'</section></div>'+
+  '<div class="an-kpis fin-kpis">'+kpi("Pesanan belum selesai",waiting.length,orders.length+" pesanan tercatat",true)+kpi("Penawaran aktif",active,"Tayang di etalase")+kpi("Sisa stok hari ini",left+" paket","Dari catatan stok")+kpi("Nilai penjualan 7 hari",rupiah(weekRev),nf(weekSold)+" paket terjual")+'</div>'+
+  '<div class="an-row2 ov-eq">'+surplusCard+weekCard+'</div>'+growthBlock+
   '<div class="an-row2 ov-eq"><section class="an-card"><div class="ov-head"><div><h3>Pesanan terbaru</h3></div>'+action("Lihat semua","dash:Pesanan","quiet")+'</div>'+
   (orders.slice(0,3).map(o=>'<div class="ov-row"><div><strong>'+o.product.name+'</strong><small>'+o.reference+'</small></div><span class="ov-st">'+fulfillmentStatus(o)+'</span></div>').join("")||'<p class="compact">Belum ada pesanan.</p>')+'</section>'+
   '<section class="an-card"><div class="ov-head"><div><h3>Ulasan terbaru</h3></div>'+action("Lihat semua","dash:Ulasan pembeli","quiet")+'</div>'+
   (reviews.map(r=>'<div class="ov-row"><div><strong>'+escape(r.name||"Pembeli")+' <span class="ov-star">'+"★".repeat(r.rating)+"☆".repeat(5-r.rating)+'</span></strong><small>'+escape(r.comment||"")+'</small></div></div>').join("")||'<p class="compact">Belum ada ulasan.</p>')+'</section></div>'+
-  '<section class="ov-impact"><strong>Dampak outlet Anda</strong><div><b>'+weekSold+' paket</b><span>Terjual pekan ini</span></div><div><b>'+monthSold+' paket</b><span>Terjual 30 hari terakhir</span></div><p class="compact">Data simulasi. Paket yang terjual berarti pangan yang tidak terbuang.</p></section>'+tierBanner()+'</div>';
+  '<section class="ov-impact"><strong>Dampak outlet Anda</strong><div><b>'+nf(weekSold)+' paket</b><span>Terjual pekan ini</span></div><div><b>'+nf(monthSold)+' paket</b><span>Terjual 30 hari terakhir</span></div><p class="compact">Data simulasi. Paket yang terjual berarti pangan yang tidak terbuang.</p></section>'+tierBanner()+'</div>';
 }
 const stockProducts=()=>[...products,...state.customProducts].filter(item=>!state.removedProducts.includes(item.id));
 const signedStock=entry=>entry.type==="penyesuaian"?entry.delta:stockTypes[entry.type].sign*entry.qty;
@@ -2066,7 +2101,7 @@ function dashboardContent(){
   if(state.dash==="Lintas Outlet")return outletsPage();
   if(state.dash==="Prediksi Permintaan")return demandForecastPage();
  }
- if(state.dash==="Analitik Bahan Baku")return ingredientForecastPage(!canEditRecipes());
+ if(state.dash==="Analitik Bahan Baku"){if(activeTier()==="Starter")return lockedPage("Analitik Bahan Baku","Resep, kebutuhan bahan, dan prioritas restok tersedia di paket Growth ke atas.");return ingredientForecastPage(!canEditRecipes());}
  if(state.dash==="Keuangan")return financePage();
  if(state.dash==="Laporan Email")return reportsPage();
  if(state.dash==="Paket dan Langganan")return plansPage();
